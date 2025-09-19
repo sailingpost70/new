@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sailing Race Recorder</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 10px;
+            background-color: #E6ECEF; /* SailPDX Gray background */
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+        .header {
+            background-color: #003087; /* SailPDX Navy Blue */
+            color: #FFFFFF; /* SailPDX White */
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+        .header input, .header select {
+            padding: 5px;
+            border: none;
+            border-radius: 3px;
+            flex: 1;
+            min-width: 120px;
+            background-color: #FFFFFF; /* SailPDX White */
+            color: #333333; /* SailPDX Dark Gray */
+        }
+        .header label {
+            color: #FFFFFF;
+        }
+        .rc-member-container {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex: 1;
+            min-width: 120px;
+        }
+        .rc-member-container input {
+            flex-grow: 1;
+        }
+        .rc-member-container button {
+            background-color: #dc3545;
+            color: #FFFFFF;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        .add-rc-member {
+            background-color: #4A90E2; /* SailPDX Light Blue */
+            color: #FFFFFF;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        .clock {
+            font-family: monospace;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #4A90E2; /* SailPDX Light Blue */
+            background-color: #FFFFFF; /* SailPDX White */
+            padding: 5px 10px;
+            border-radius: 3px;
+            border: 1px solid #333333; /* SailPDX Dark Gray */
+        }
+        .prepopulate-section {
+            background-color: #FFFFFF;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .prepopulate-btn, .export-btn {
+            background-color: #4A90E2; /* SailPDX Light Blue */
+            color: #FFFFFF; /* SailPDX White */
+            border: none;
+            padding: 8px 12px;
+            border-radius: 3px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        .pennant-section, .finished-section {
+            background-color: #FFFFFF; /* SailPDX White */
+            padding: 10px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .pennant-header {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #4A90E2; /* SailPDX Light Blue */
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .pennant-header input {
+            padding: 5px;
+            border: 1px solid #333333;
+            border-radius: 3px;
+            color: #333333;
+        }
+        .finished-header {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #4A90E2; /* SailPDX Light Blue */
+        }
+        .race-header {
+            font-weight: bold;
+            margin: 10px 0;
+            color: #003087; /* SailPDX Navy Blue */
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+        }
+        th, td {
+            border: 1px solid #333333; /* SailPDX Dark Gray */
+            padding: 8px;
+            text-align: left;
+            color: #333333; /* SailPDX Dark Gray */
+        }
+        th {
+            background-color: #E6ECEF; /* SailPDX Gray */
+            color: #003087; /* SailPDX Navy Blue */
+        }
+        td input[type="text"], td select {
+            padding: 5px;
+            border: 1px solid #333333; /* SailPDX Dark Gray */
+            border-radius: 3px;
+            width: 100%;
+            box-sizing: border-box;
+            color: #333333; /* SailPDX Dark Gray */
+        }
+        td input.boat-name {
+            font-size: 1.2em; /* Larger font for Boat Name */
+        }
+        td textarea {
+            padding: 5px;
+            border: 1px solid #333333;
+            border-radius: 3px;
+            width: 100%;
+            box-sizing: border-box;
+            color: #333333;
+        }
+        td input[type="checkbox"] {
+            transform: scale(1.2);
+        }
+        .add-boat-container, .add-finish-container {
+            margin: 10px 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+        .add-boat-container select, .add-boat-container input,
+        .add-finish-container select, .add-finish-container input {
+            padding: 5px;
+            border: 1px solid #333333;
+            border-radius: 3px;
+            color: #333333;
+        }
+        .add-boat-container input.boat-name {
+            font-size: 1.2em;
+        }
+        .add-boat, .add-finish {
+            background-color: #4A90E2; /* SailPDX Light Blue */
+            color: #FFFFFF; /* SailPDX White */
+            border: none;
+            padding: 8px 12px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        .start-time {
+            background-color: #003087; /* SailPDX Navy Blue */
+            color: #FFFFFF; /* SailPDX White */
+            border: none;
+            padding: 8px 12px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .remove-btn {
+            background-color: #dc3545;
+            color: #FFFFFF;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        .time-display {
+            font-family: monospace;
+            color: #4A90E2; /* SailPDX Light Blue */
+            font-weight: bold;
+        }
+        tfoot td {
+            font-weight: bold;
+            background-color: #E6ECEF; /* SailPDX Gray */
+        }
+        @media (max-width: 600px) {
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .header input, .header select {
+                min-width: auto;
+            }
+            .rc-member-container {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .pennant-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .add-boat-container, .add-finish-container {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            table {
+                font-size: 14px;
+            }
+            th, td {
+                padding: 5px;
+            }
+            td input.boat-name, .add-boat-container input.boat-name {
+                font-size: 1.1em; /* Slightly smaller for mobile */
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <label>Recorder: <input type="text" id="recorder" placeholder="Enter recorder name"></label>
+        <label>Wind Speed: <input type="text" id="windSpeed" placeholder="e.g., 10 knots"></label>
+        <label>Date: <input type="date" id="date"></label>
+        <label>Wind Direction: <select id="windDir">
+            <option value="">Select</option>
+            <option value="N">N</option>
+            <option value="NE">NE</option>
+            <option value="E">E</option>
+            <option value="SE">SE</option>
+            <option value="S">S</option>
+            <option value="SW">SW</option>
+            <option value="W">W</option>
+            <option value="NW">NW</option>
+        </select></label>
+        <label>Pro: <input type="text" id="pro" placeholder="Pro name"></label>
+        <div>
+            <label>RC Members:</label>
+            <div id="rcMembersContainer"></div>
+            <button onclick="addRcMember()" class="add-rc-member">Add RC Member</button>
+        </div>
+        <div class="clock" id="liveClock">00:00:00</div>
+    </div>
+
+    <div class="prepopulate-section">
+        <button onclick="prePopulateBoats()" class="prepopulate-btn">Pre-Populate Boats</button>
+        <button onclick="clearAllBoats()" class="prepopulate-btn" style="background-color: #dc3545;">Clear All Boats</button>
+        <button onclick="exportRaceData()" class="export-btn">Export Race Data</button>
+    </div>
+
+    <div id="pennants">
+        <!-- Pennant tables for Race 1 and Race 2 (where applicable) will be dynamically generated -->
+    </div>
+
+    <div class="finished-section">
+        <div class="finished-header">Finish Times</div>
+        <div class="add-finish-container" id="addFinishContainer">
+            <input type="text" id="finishSailInput" placeholder="Enter Sail Number">
+            <select id="finishRaceSelect">
+                <option value="N/A">N/A</option>
+                <option value="Race 1">Race 1</option>
+                <option value="Race 2">Race 2</option>
+            </select>
+            <button class="add-finish" onclick="recordFinishTime()">Record</button>
+        </div>
+        <table id="finishTable">
+            <thead>
+                <tr>
+                    <th>Sail Number</th>
+                    <th>Race</th>
+                    <th>Finish Time</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="finishBody"></tbody>
+        </table>
+    </div>
+
+    <script>
+        const fleetNames = [
+            'Pennant 1',
+            'Pennant 2',
+            'Pennant 3',
+            'Pennant 4',
+            'Pennant 5',
+            'Pennant 6'
+        ];
+        const twoRacePennants = ['Pennant 1', 'Pennant 2', 'Pennant 3'];
+        let boats = {}; // {pennant: {race1: [...], race2: [...]} for two-race pennants, pennant: [...] for single-race}
+        let finishedBoats = []; // [{sail, race, finishTime}]
+        let rcMembers = []; // Array for RC member names
+        let pennantNames = Array(fleetNames.length).fill(''); // Custom pennant names
+        let savedBoats = []; // [{sail, name}]
+
+        // Race courses from OCSA Racebook page 74
+        const raceCourses = [
+            'A', 'AA', 'B', 'BB', 'C', 'CC', 'D', 'DD', 'F', 'FF', 'H', 'HH', 'Z', 'ZZ',
+            'Q', 'QQ', 'S', 'SS', 'T', 'TT', 'V', 'W', 'WW', 'X', 'XX'
+        ];
+
+        // Sample pre-population data
+        const sampleBoats = [
+            { pennant: 'Pennant 1', sail: 'USA 60001', name: 'J/24 Example 1', course: 'A', race: 'race1' },
+            { pennant: 'Pennant 1', sail: 'USA 60002', name: 'J/24 Example 2', course: 'AA', race: 'race1' },
+            { pennant: 'Pennant 1', sail: 'USA 60001', name: 'J/24 Example 1', course: 'B', race: 'race2' },
+            { pennant: 'Pennant 2', sail: 'USA 70001', name: 'Cal 20 Example 1', course: 'B', race: 'race1' },
+            { pennant: 'Pennant 2', sail: 'USA 70002', name: 'Cal 20 Example 2', course: 'BB', race: 'race1' },
+            { pennant: 'Pennant 2', sail: 'USA 70001', name: 'Cal 20 Example 1', course: 'C', race: 'race2' },
+            { pennant: 'Pennant 3', sail: 'USA 50001', name: 'Melges 20 Example 1', course: 'C', race: 'race1' },
+            { pennant: 'Pennant 3', sail: 'USA 50002', name: 'Melges 20 Example 2', course: 'CC', race: 'race1' },
+            { pennant: 'Pennant 3', sail: 'USA 50001', name: 'Melges 20 Example 1', course: 'D', race: 'race2' },
+            { pennant: 'Pennant 4', sail: 'USA 80001', name: 'Ranger 20 Example', course: 'D' },
+            { pennant: 'Pennant 5', sail: 'USA 90001', name: 'Catalina 22 Example', course: 'F' },
+            { pennant: 'Pennant 5', sail: 'USA 90002', name: 'Venture 21 Example', course: 'FF' },
+            { pennant: 'Pennant 6', sail: 'USA 100001', name: 'Cruising Example', course: 'Q' }
+        ];
+
+        // Live clock
+        function updateClock() {
+            const now = new Date();
+            const time = now.toLocaleTimeString('en-US', { hour12: false });
+            document.getElementById('liveClock').textContent = time;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // RC Members management
+        function addRcMember(name = '') {
+            rcMembers.push(name);
+            renderRcMembers();
+            saveData();
+        }
+
+        function removeRcMember(index) {
+            if (confirm('Remove this RC member?')) {
+                rcMembers.splice(index, 1);
+                renderRcMembers();
+                saveData();
+            }
+        }
+
+        function updateRcMember(index, value) {
+            rcMembers[index] = value;
+            saveData();
+        }
+
+        function renderRcMembers() {
+            const container = document.getElementById('rcMembersContainer');
+            container.innerHTML = '';
+            rcMembers.forEach((name, index) => {
+                const div = document.createElement('div');
+                div.className = 'rc-member-container';
+                div.innerHTML = `
+                    <input type="text" value="${name}" placeholder="RC Member Name" onchange="updateRcMember(${index}, this.value)">
+                    <button onclick="removeRcMember(${index})">Remove</button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function updatePennantName(index, value) {
+            pennantNames[index] = value;
+            saveData();
+            initFleets(); // Re-render to update titles
+        }
+
+        function initFleets() {
+            const container = document.getElementById('pennants');
+            container.innerHTML = '';
+            fleetNames.forEach((name, index) => {
+                if (!boats[name]) {
+                    boats[name] = twoRacePennants.includes(name) ? { race1: [], race2: [] } : [];
+                }
+                const displayName = pennantNames[index] || name;
+                const section = document.createElement('div');
+                section.className = 'pennant-section';
+                let html = `
+                    <div class="pennant-header">
+                        ${name}: <input type="text" value="${pennantNames[index] || ''}" placeholder="Enter pennant name (e.g., J/24)" onchange="updatePennantName(${index}, this.value)">
+                    </div>`;
+                if (twoRacePennants.includes(name)) {
+                    html += `
+                        <div class="race-header">Race 1</div>
+                        <table id="fleetTable${index}_race1">
+                            <thead>
+                                <tr>
+                                    <th>Sail Number</th>
+                                    <th>Boat Name</th>
+                                    <th>Check In</th>
+                                    <th>Started</th>
+                                    <th>Start Time</th>
+                                    <th>Course</th>
+                                    <th>Notes</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="fleetBody${index}_race1"></tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="8">Total Boats: <span id="totalBoats${index}_race1">0</span></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        <div class="add-boat-container" id="addBoatContainer${index}_race1">
+                            <select onchange="toggleNewBoatInputs(${index}, 'race1', this.value)">
+                                <option value="">Select Sail Number</option>
+                                ${savedBoats.map(boat => `<option value="${boat.sail}">${boat.sail}</option>`).join('')}
+                                <option value="new">Add New Boat</option>
+                            </select>
+                            <div id="newBoatInputs${index}_race1" style="display: none;">
+                                <input type="text" id="newSail${index}_race1" placeholder="New Sail Number">
+                                <input type="text" id="newName${index}_race1" class="boat-name" placeholder="New Boat Name">
+                            </div>
+                            <button class="add-boat" onclick="addBoat(${index}, 'race1')">Add Boat</button>
+                        </div>
+                        <button onclick="recordStartTime(${index}, 'race1')" class="start-time" style="margin-left:10px;">Record Start Time (All Checked In, Race 1)</button>
+                        <div class="race-header">Race 2</div>
+                        <table id="fleetTable${index}_race2">
+                            <thead>
+                                <tr>
+                                    <th>Sail Number</th>
+                                    <th>Boat Name</th>
+                                    <th>Check In</th>
+                                    <th>Started</th>
+                                    <th>Start Time</th>
+                                    <th>Course</th>
+                                    <th>Notes</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="fleetBody${index}_race2"></tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="8">Total Boats: <span id="totalBoats${index}_race2">0</span></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        <div class="add-boat-container" id="addBoatContainer${index}_race2">
+                            <select onchange="toggleNewBoatInputs(${index}, 'race2', this.value)">
+                                <option value="">Select Sail Number</option>
+                                ${savedBoats.map(boat => `<option value="${boat.sail}">${boat.sail}</option>`).join('')}
+                                <option value="new">Add New Boat</option>
+                            </select>
+                            <div id="newBoatInputs${index}_race2" style="display: none;">
+                                <input type="text" id="newSail${index}_race2" placeholder="New Sail Number">
+                                <input type="text" id="newName${index}_race2" class="boat-name" placeholder="New Boat Name">
+                            </div>
+                            <button class="add-boat" onclick="addBoat(${index}, 'race2')">Add Boat</button>
+                        </div>
+                        <button onclick="recordStartTime(${index}, 'race2')" class="start-time" style="margin-left:10px;">Record Start Time (All Checked In, Race 2)</button>
+                    `;
+                } else {
+                    html += `
+                        <table id="fleetTable${index}">
+                            <thead>
+                                <tr>
+                                    <th>Sail Number</th>
+                                    <th>Boat Name</th>
+                                    <th>Check In</th>
+                                    <th>Started</th>
+                                    <th>Start Time</th>
+                                    <th>Course</th>
+                                    <th>Notes</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="fleetBody${index}"></tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="8">Total Boats: <span id="totalBoats${index}">0</span></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        <div class="add-boat-container" id="addBoatContainer${index}">
+                            <select onchange="toggleNewBoatInputs(${index}, null, this.value)">
+                                <option value="">Select Sail Number</option>
+                                ${savedBoats.map(boat => `<option value="${boat.sail}">${boat.sail}</option>`).join('')}
+                                <option value="new">Add New Boat</option>
+                            </select>
+                            <div id="newBoatInputs${index}" style="display: none;">
+                                <input type="text" id="newSail${index}" placeholder="New Sail Number">
+                                <input type="text" id="newName${index}" class="boat-name" placeholder="New Boat Name">
+                            </div>
+                            <button class="add-boat" onclick="addBoat(${index}, null)">Add Boat</button>
+                        </div>
+                        <button onclick="recordStartTime(${index}, null)" class="start-time" style="margin-left:10px;">Record Start Time (All Checked In)</button>
+                    `;
+                }
+                section.innerHTML = html;
+                container.appendChild(section);
+                if (twoRacePennants.includes(name)) {
+                    renderFleetTable(index, 'race1');
+                    renderFleetTable(index, 'race2');
+                } else {
+                    renderFleetTable(index, null);
+                }
+            });
+            document.getElementById('date').valueAsDate = new Date();
+            renderFinishTable();
+            renderRcMembers();
+        }
+
+        function toggleNewBoatInputs(fleetIndex, race, value) {
+            const newBoatDiv = document.getElementById(`newBoatInputs${fleetIndex}${race ? `_${race}` : ''}`);
+            const nameInput = document.getElementById(`newName${fleetIndex}${race ? `_${race}` : ''}`);
+            if (value === 'new') {
+                newBoatDiv.style.display = 'flex';
+                nameInput.value = '';
+            } else {
+                newBoatDiv.style.display = 'none';
+                const boat = savedBoats.find(b => b.sail === value);
+                nameInput.value = boat ? boat.name : '';
+            }
+        }
+
+        function prePopulateBoats() {
+            boats = {};
+            pennantNames = ['J/24', 'Cal 20', 'Melges 20', 'Ranger 20', 'Catalina 22, Venture 21', 'Cruising'];
+            savedBoats = [];
+            fleetNames.forEach(name => {
+                boats[name] = twoRacePennants.includes(name) ? { race1: [], race2: [] } : [];
+            });
+            sampleBoats.forEach(boatData => {
+                if (!savedBoats.some(b => b.sail === boatData.sail)) {
+                    savedBoats.push({ sail: boatData.sail, name: boatData.name });
+                }
+                if (twoRacePennants.includes(boatData.pennant) && boatData.race) {
+                    boats[boatData.pennant][boatData.race].push({
+                        id: boatData.sail,
+                        sail: boatData.sail,
+                        name: boatData.name,
+                        checkedIn: false,
+                        started: false,
+                        startTime: '',
+                        course: boatData.course || '',
+                        notes: ''
+                    });
+                } else if (!twoRacePennants.includes(boatData.pennant)) {
+                    boats[boatData.pennant].push({
+                        id: boatData.sail,
+                        sail: boatData.sail,
+                        name: boatData.name,
+                        checkedIn: false,
+                        started: false,
+                        startTime: '',
+                        course: boatData.course || '',
+                        notes: ''
+                    });
+                }
+            });
+            rcMembers = ['Sample RC 1', 'Sample RC 2'];
+            fleetNames.forEach((name, index) => {
+                if (twoRacePennants.includes(name)) {
+                    renderFleetTable(index, 'race1');
+                    renderFleetTable(index, 'race2');
+                } else {
+                    renderFleetTable(index, null);
+                }
+            });
+            initFleets(); // Re-render to update sail number dropdowns
+            renderRcMembers();
+            saveData();
+            alert('Boats and sample RC members pre-populated based on SailPDX pennants and OCSA Racebook!');
+        }
+
+        function clearAllBoats() {
+            const keepBoats = confirm('Do you want to keep the saved boat list (sail numbers and names)?');
+            boats = {};
+            rcMembers = [];
+            finishedBoats = [];
+            pennantNames = Array(fleetNames.length).fill('');
+            if (!keepBoats) {
+                savedBoats = [];
+            }
+            fleetNames.forEach(name => {
+                boats[name] = twoRacePennants.includes(name) ? { race1: [], race2: [] } : [];
+            });
+            fleetNames.forEach((name, index) => {
+                if (twoRacePennants.includes(name)) {
+                    renderFleetTable(index, 'race1');
+                    renderFleetTable(index, 'race2');
+                } else {
+                    renderFleetTable(index, null);
+                }
+            });
+            initFleets(); // Re-render to update sail number dropdowns
+            renderRcMembers();
+            renderFinishTable();
+            saveData();
+        }
+
+        function addBoat(fleetIndex, race) {
+            const name = fleetNames[fleetIndex];
+            const sailSelect = document.querySelector(`#addBoatContainer${fleetIndex}${race ? `_${race}` : ''} select`);
+            const sailValue = sailSelect.value;
+            if (!sailValue) {
+                alert('Please select a sail number or choose "Add New Boat".');
+                return;
+            }
+            let sail, boatName;
+            if (sailValue === 'new') {
+                sail = document.getElementById(`newSail${fleetIndex}${race ? `_${race}` : ''}`).value.trim();
+                boatName = document.getElementById(`newName${fleetIndex}${race ? `_${race}` : ''}`).value.trim();
+                if (!sail || !boatName) {
+                    alert('Please enter both sail number and boat name for a new boat.');
+                    return;
+                }
+                if (savedBoats.some(b => b.sail === sail)) {
+                    alert('Sail number already exists. Please select it from the dropdown or use a different sail number.');
+                    return;
+                }
+                savedBoats.push({ sail, name: boatName });
+            } else {
+                sail = sailValue;
+                boatName = savedBoats.find(b => b.sail === sail).name;
+            }
+            if (twoRacePennants.includes(name)) {
+                boats[name][race].push({
+                    id: sail,
+                    sail: sail,
+                    name: boatName,
+                    checkedIn: false,
+                    started: false,
+                    startTime: '',
+                    course: '',
+                    notes: ''
+                });
+                renderFleetTable(fleetIndex, race);
+            } else {
+                boats[name].push({
+                    id: sail,
+                    sail: sail,
+                    name: boatName,
+                    checkedIn: false,
+                    started: false,
+                    startTime: '',
+                    course: '',
+                    notes: ''
+                });
+                renderFleetTable(fleetIndex, null);
+            }
+            initFleets(); // Re-render to update sail number dropdowns
+            saveData();
+        }
+
+        function updateBoat(fleet, race, id, field, value) {
+            let boat;
+            if (twoRacePennants.includes(fleet)) {
+                boat = boats[fleet][race].find(b => b.id === id);
+            } else {
+                boat = boats[fleet].find(b => b.id === id);
+            }
+            if (boat) {
+                boat[field] = field === 'course' ? value.toUpperCase() : value;
+                if (field === 'sail' && value) {
+                    if (savedBoats.some(b => b.sail === value && b.sail !== boat.sail)) {
+                        alert('Sail number already exists. Please use a different sail number.');
+                        return;
+                    }
+                    const savedBoat = savedBoats.find(b => b.sail === boat.sail);
+                    if (savedBoat) {
+                        savedBoat.sail = value;
+                    }
+                    boat.id = value;
+                }
+                if (field === 'name') {
+                    const savedBoat = savedBoats.find(b => b.sail === boat.sail);
+                    if (savedBoat) {
+                        savedBoat.name = value;
+                    }
+                }
+                saveData();
+                renderFleetTable(fleetNames.indexOf(fleet), race);
+                initFleets(); // Re-render to update sail number dropdowns
+            }
+        }
+
+        function removeBoat(fleet, race, id) {
+            if (confirm('Remove this boat from the race?')) {
+                if (twoRacePennants.includes(fleet)) {
+                    boats[fleet][race] = boats[fleet][race].filter(b => b.id !== id);
+                    renderFleetTable(fleetNames.indexOf(fleet), race);
+                } else {
+                    boats[fleet] = boats[fleet].filter(b => b.id !== id);
+                    renderFleetTable(fleetNames.indexOf(fleet), null);
+                }
+                saveData();
+            }
+        }
+
+        function recordStartTime(fleetIndex, race) {
+            const name = fleetNames[fleetIndex];
+            const now = new Date().toLocaleTimeString('en-US', { hour12: false });
+            if (twoRacePennants.includes(name)) {
+                boats[name][race].forEach(boat => {
+                    if (boat.checkedIn && !boat.started) {
+                        boat.started = true;
+                        boat.startTime = now;
+                    }
+                });
+                renderFleetTable(fleetIndex, race);
+            } else {
+                boats[name].forEach(boat => {
+                    if (boat.checkedIn && !boat.started) {
+                        boat.started = true;
+                        boat.startTime = now;
+                    }
+                });
+                renderFleetTable(fleetIndex, null);
+            }
+            saveData();
+        }
+
+        function recordFinishTime() {
+            const sailInput = document.getElementById('finishSailInput');
+            const raceSelect = document.getElementById('finishRaceSelect');
+            const sail = sailInput.value.trim();
+            if (!sail) {
+                alert('Please enter a sail number.');
+                return;
+            }
+            const race = raceSelect.value;
+            const pennant = fleetNames.find(name => {
+                const boatList = boats[name];
+                return Array.isArray(boatList) ? boatList.some(b => b.sail === sail) : 
+                    boatList.race1.some(b => b.sail === sail) || boatList.race2.some(b => b.sail === sail);
+            });
+            if (twoRacePennants.includes(pennant) && race === 'N/A') {
+                alert('Please select Race 1 or Race 2 for this sail number.');
+                return;
+            }
+            if (!twoRacePennants.includes(pennant) && !pennant && race !== 'N/A') {
+                alert('This sail number is not in a two-race pennant. Please select N/A for the race.');
+                return;
+            }
+            if (!savedBoats.some(b => b.sail === sail)) {
+                savedBoats.push({ sail, name: 'Unknown' });
+            }
+            const now = new Date().toLocaleTimeString('en-US', { hour12: false });
+            finishedBoats.push({ sail, race, finishTime: now });
+            sailInput.value = '';
+            raceSelect.value = 'N/A';
+            renderFinishTable();
+            initFleets(); // Update boat dropdowns
+            saveData();
+        }
+
+        function removeFinished(index) {
+            if (confirm('Remove this finish entry?')) {
+                finishedBoats.splice(index, 1);
+                renderFinishTable();
+                saveData();
+            }
+        }
+
+        function renderFleetTable(index, race) {
+            const name = fleetNames[index];
+            const tbody = document.getElementById(race ? `fleetBody${index}_${race}` : `fleetBody${index}`);
+            tbody.innerHTML = '';
+            const boatList = twoRacePennants.includes(name) ? boats[name][race] : boats[name];
+            boatList.forEach(boat => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><input type="text" value="${boat.sail}" placeholder="Sail Number" onchange="updateBoat('${name}', ${race ? `'${race}'` : 'null'}, '${boat.id}', 'sail', this.value)"></td>
+                    <td><input type="text" class="boat-name" value="${boat.name}" placeholder="Boat Name" onchange="updateBoat('${name}', ${race ? `'${race}'` : 'null'}, '${boat.id}', 'name', this.value)"></td>
+                    <td><input type="checkbox" ${boat.checkedIn ? 'checked' : ''} onchange="updateBoat('${name}', ${race ? `'${race}'` : 'null'}, '${boat.id}', 'checkedIn', this.checked)"></td>
+                    <td><input type="checkbox" ${boat.started ? 'checked' : ''} onchange="updateBoat('${name}', ${race ? `'${race}'` : 'null'}, '${boat.id}', 'started', this.checked)"></td>
+                    <td><span class="time-display">${boat.startTime || ''}</span></td>
+                    <td><input type="text" value="${boat.course}" placeholder="Course (e.g., A, AA)" onchange="updateBoat('${name}', ${race ? `'${race}'` : 'null'}, '${boat.id}', 'course', this.value)"></td>
+                    <td><textarea placeholder="Notes" onchange="updateBoat('${name}', ${race ? `'${race}'` : 'null'}, '${boat.id}', 'notes', this.value)">${boat.notes}</textarea></td>
+                    <td><button class="remove-btn" onclick="removeBoat('${name}', ${race ? `'${race}'` : 'null'}, '${boat.id}')">Remove</button></td>
+                `;
+                tbody.appendChild(row);
+            });
+            document.getElementById(race ? `totalBoats${index}_${race}` : `totalBoats${index}`).textContent = boatList.length;
+        }
+
+        function renderFinishTable() {
+            const tbody = document.getElementById('finishBody');
+            tbody.innerHTML = '';
+            finishedBoats.forEach((boat, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${boat.sail}</td>
+                    <td>${boat.race}</td>
+                    <td><span class="time-display">${boat.finishTime}</span></td>
+                    <td><button class="remove-btn" onclick="removeFinished(${index})">Remove</button></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function exportRaceData() {
+            const recorder = document.getElementById('recorder').value || 'N/A';
+            const windSpeed = document.getElementById('windSpeed').value || 'N/A';
+            const date = document.getElementById('date').value || 'N/A';
+            const windDir = document.getElementById('windDir').value || 'N/A';
+            const pro = document.getElementById('pro').value || 'N/A';
+            
+            let output = `Sailing Race Data Export\n`;
+            output += `Generated: ${new Date().toLocaleString('en-US', { hour12: false })}\n\n`;
+            output += `Recorder: ${recorder}\n`;
+            output += `Wind Speed: ${windSpeed}\n`;
+            output += `Date: ${date}\n`;
+            output += `Wind Direction: ${windDir}\n`;
+            output += `Pro: ${pro}\n`;
+            output += `RC Members:\n${rcMembers.map(name => `- ${name || 'N/A'}`).join('\n')}\n\n`;
+
+            output += `Pennant Data:\n`;
+            fleetNames.forEach((pennant, index) => {
+                const displayName = pennantNames[index] || pennant;
+                if (twoRacePennants.includes(pennant)) {
+                    ['race1', 'race2'].forEach(race => {
+                        const raceNum = race === 'race1' ? 'Race 1' : 'Race 2';
+                        output += `\n${displayName} ${raceNum} (Total Boats: ${boats[pennant][race].length}):\n`;
+                        output += `Sail Number | Boat Name | Check In | Started | Start Time | Course | Notes\n`;
+                        output += `-`.repeat(80) + `\n`;
+                        boats[pennant][race].forEach(boat => {
+                            output += `${boat.sail || 'N/A'} | ${boat.name || 'N/A'} | ${boat.checkedIn ? 'Yes' : 'No'} | ${boat.started ? 'Yes' : 'No'} | ${boat.startTime || 'N/A'} | ${boat.course || 'N/A'} | ${boat.notes || 'N/A'}\n`;
+                        });
+                    });
+                } else {
+                    output += `\n${displayName} (Total Boats: ${boats[pennant].length}):\n`;
+                    output += `Sail Number | Boat Name | Check In | Started | Start Time | Course | Notes\n`;
+                    output += `-`.repeat(80) + `\n`;
+                    boats[pennant].forEach(boat => {
+                        output += `${boat.sail || 'N/A'} | ${boat.name || 'N/A'} | ${boat.checkedIn ? 'Yes' : 'No'} | ${boat.started ? 'Yes' : 'No'} | ${boat.startTime || 'N/A'} | ${boat.course || 'N/A'} | ${boat.notes || 'N/A'}\n`;
+                    });
+                }
+            });
+
+            output += `\nFinish Times:\n`;
+            output += `Sail Number | Race | Finish Time\n`;
+            output += `-`.repeat(40) + `\n`;
+            finishedBoats.forEach(boat => {
+                output += `${boat.sail || 'N/A'} | ${boat.race || 'N/A'} | ${boat.finishTime || 'N/A'}\n`;
+            });
+
+            const blob = new Blob([output], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `race_data_${new Date().toISOString().replace(/[:.]/g, '-')}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+            alert('Race data exported as a text file. Please attach it to an email to scorers@sailocsa.org.');
+        }
+
+        function saveData() {
+            localStorage.setItem('sailingData', JSON.stringify({ boats, finishedBoats, rcMembers, pennantNames, savedBoats }));
+        }
+
+        function loadData() {
+            const data = localStorage.getItem('sailingData');
+            if (data) {
+                const parsed = JSON.parse(data);
+                boats = {};
+                fleetNames.forEach(name => {
+                    boats[name] = twoRacePennants.includes(name) ? { race1: [], race2: [] } : [];
+                });
+                pennantNames = parsed.pennantNames || Array(fleetNames.length).fill('');
+                savedBoats = parsed.savedBoats || [];
+                if (Array.isArray(parsed.boats)) {
+                    parsed.boats.forEach(boat => {
+                        if (boat.pennant || boat.fleet) {
+                            const pennantKey = boat.pennant || boat.fleet;
+                            if (fleetNames.includes(pennantKey)) {
+                                if (!savedBoats.some(b => b.sail === boat.sail)) {
+                                    savedBoats.push({ sail: boat.sail, name: boat.name || '' });
+                                }
+                                if (twoRacePennants.includes(pennantKey)) {
+                                    boats[pennantKey].race1.push({
+                                        id: boat.id || boat.sail || `sail${Date.now()}`,
+                                        sail: boat.sail || '',
+                                        name: boat.name || '',
+                                        checkedIn: boat.checkedIn || false,
+                                        started: boat.started || false,
+                                        startTime: boat.startTime || '',
+                                        course: boat.course || '',
+                                        notes: boat.notes || ''
+                                    });
+                                } else {
+                                    boats[pennantKey].push({
+                                        id: boat.id || boat.sail || `sail${Date.now()}`,
+                                        sail: boat.sail || '',
+                                        name: boat.name || '',
+                                        checkedIn: boat.checkedIn || false,
+                                        started: boat.started || false,
+                                        startTime: boat.startTime || '',
+                                        course: boat.course || '',
+                                        notes: boat.notes || ''
+                                    });
+                                }
+                            }
+                        }
+                    });
+                } else if (parsed.boats && typeof parsed.boats === 'object') {
+                    Object.keys(parsed.boats).forEach(pennant => {
+                        if (fleetNames.includes(pennant)) {
+                            if (twoRacePennants.includes(pennant)) {
+                                boats[pennant].race1 = parsed.boats[pennant].race1 ? parsed.boats[pennant].race1.map(boat => {
+                                    if (!savedBoats.some(b => b.sail === boat.sail)) {
+                                        savedBoats.push({ sail: boat.sail, name: boat.name || '' });
+                                    }
+                                    return {
+                                        ...boat,
+                                        id: boat.id || boat.sail || `sail${Date.now()}`
+                                    };
+                                }) : [];
+                                boats[pennant].race2 = parsed.boats[pennant].race2 ? parsed.boats[pennant].race2.map(boat => {
+                                    if (!savedBoats.some(b => b.sail === boat.sail)) {
+                                        savedBoats.push({ sail: boat.sail, name: boat.name || '' });
+                                    }
+                                    return {
+                                        ...boat,
+                                        id: boat.id || boat.sail || `sail${Date.now()}`
+                                    };
+                                }) : [];
+                            } else if (Array.isArray(parsed.boats[pennant])) {
+                                boats[pennant] = parsed.boats[pennant].map(boat => {
+                                    if (!savedBoats.some(b => b.sail === boat.sail)) {
+                                        savedBoats.push({ sail: boat.sail, name: boat.name || '' });
+                                    }
+                                    return {
+                                        ...boat,
+                                        id: boat.id || boat.sail || `sail${Date.now()}`
+                                    };
+                                });
+                            }
+                        }
+                    });
+                }
+                finishedBoats = parsed.finishedBoats || [];
+                rcMembers = parsed.rcMembers || [];
+                if (parsed.rcMembers && typeof parsed.rcMembers === 'string') {
+                    rcMembers = parsed.rcMembers.split(',').map(name => name.trim()).filter(name => name);
+                }
+                initFleets();
+                renderFinishTable();
+                renderRcMembers();
+            }
+        }
+
+        // Init
+        initFleets();
+        loadData();
+    </script>
+</body>
+</html>
